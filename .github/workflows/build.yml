@@ -1,0 +1,40 @@
+name: App bauen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Protokoll testen
+        run: swift test --package-path Packages/RadProtokoll
+      - name: Projekt erzeugen
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: App bauen
+        run: |
+          set -o pipefail
+          xcodebuild -project Akkurad.xcodeproj -scheme Akkurad -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      # SideStore liest die App Group aus der Signatur. Darum lokal signieren, ohne Apple-Konto.
+      - name: IPA packen
+        run: |
+          set -e
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Akkurad.app Payload/
+          codesign -f -s - --entitlements Widget/Akkurad.entitlements Payload/Akkurad.app/PlugIns/AkkuradWidget.appex
+          codesign -f -s - --entitlements App/Akkurad.entitlements Payload/Akkurad.app
+          codesign -d --entitlements - Payload/Akkurad.app/PlugIns/AkkuradWidget.appex
+          zip -qry Akkurad.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Akkurad
+          path: Akkurad.ipa
+          if-no-files-found: error

@@ -1,0 +1,9 @@
+.DS_Store
+*.xcodeproj
+App/Info.plist
+Widget/Info.plist
+build/
+Payload/
+*.ipa
+.build/
+__pycache__/
