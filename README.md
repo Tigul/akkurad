@@ -23,17 +23,9 @@ python tools/biketest.py
 
 If it ends with "It works" plus battery and distance, move on to the next step.
 
-## 2. Build the app
+## 2. Install
 
-1. Push this folder to a GitHub repository with a `main` branch.
-2. Wait for the run under *Actions → Build app*.
-3. Download and unzip the `Akkurad` artifact. It contains `Akkurad.ipa`.
-
-With a Mac you can also build directly: `brew install xcodegen && xcodegen generate`, then open `Akkurad.xcodeproj`.
-
-## 3. Install
-
-Open `Akkurad.ipa` in SideStore. If SideStore asks about app extensions, keep them: the widget is one.
+Download `Akkurad.ipa` from the [latest release](https://github.com/Tigul/akkurad/releases/latest) and open it in SideStore. If SideStore asks about app extensions, keep them: the widget is one.
 
 Then open the app. It starts searching for your bike right away: turn the bike on and tap it once it appears. Finally, add the widget to your Home or Lock Screen.
 
@@ -44,6 +36,17 @@ Then open the app. It starts searching for your bike right away: turn the bike o
 - While riding, the app refreshes the widget at most every 10 minutes, and once at the end. This is an iOS limit.
 - The bike only connects to one app at a time. Turn off "Connect automatically" to use the Tenways app.
 - If you swipe the app away in the app switcher, it only reconnects after you open it again.
+
+## Build it yourself
+
+Every push to `main` builds the app under *Actions → Build app*, with `Akkurad.ipa` in the `Akkurad` artifact. Pushing a version tag also publishes a release:
+
+```
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+With a Mac you can also build directly: `brew install xcodegen && xcodegen generate`, then open `Akkurad.xcodeproj`.
 
 ## Structure
 
