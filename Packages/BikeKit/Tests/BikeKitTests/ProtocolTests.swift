@@ -1,10 +1,10 @@
 import XCTest
-@testable import RadProtokoll
+@testable import BikeKit
 
 final class ProtocolTests: XCTestCase {
     let start = Date(timeIntervalSince1970: 1_800_000_000)
 
-    /// Hängt CRC und Endbyte an; das Pro sendet das niedrige CRC-Byte zuerst.
+    /// Appends CRC and end byte; the Pro sends the low CRC byte first.
     func reply(_ body: [UInt8], pro: Bool = true) -> [UInt8] {
         let crc = BikeProtocol.crc16(body)
         let low = UInt8(crc & 0xFF), high = UInt8(crc >> 8)
@@ -12,7 +12,7 @@ final class ProtocolTests: XCTestCase {
     }
 
     func testRequestMatchesReference() {
-        // Feste Bytefolge aus den Tests von tenways-bridge.
+        // Fixed byte sequence from the tenways-bridge tests.
         XCTAssertEqual(BikeProtocol.readRequest([0xD2]), [0x52, 0x01, 0xD2, 0x51, 0xDC, 0x45])
         XCTAssertEqual(BikeProtocol.statusRequest.count, 16)
     }
@@ -65,7 +65,7 @@ final class ProtocolTests: XCTestCase {
         var s = BikeSession(previous: old, connectedAt: start)
         _ = s.receive(reply([0x52, 11, 0x17, 0, 0x1A, 1, 101, 0x16, 2, 0xFF, 0xFF, 0x17, 0]), at: start)
         XCTAssertNotNil(s.lastFrameAt)
-        old.rangeKm = nil // 0xFFFF: das Rad kennt gerade keine Reichweite
+        old.rangeKm = nil // 0xFFFF: the bike does not know its range right now
         XCTAssertEqual(s.reading, old)
         XCTAssertFalse(s.isFresh)
     }

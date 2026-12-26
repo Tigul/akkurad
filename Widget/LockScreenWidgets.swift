@@ -1,18 +1,19 @@
-import RadProtokoll
+import BikeKit
 import SwiftUI
 import WidgetKit
 
-// Weitere Widgets nur für den Sperrbildschirm. Jedes erscheint einzeln in der Auswahl.
+// More widgets, Lock Screen only. Each one shows up separately in the gallery.
+// The German `kind` values stay: changing them would drop widgets people have already placed.
 
-/// Ein einzelner Wert, rund oder als Zeile über der Uhr.
+/// A single value, round or as a line above the clock.
 enum Metric {
     case total, trip, range
 
     var title: String {
         switch self {
-        case .total: "Gesamt"
-        case .trip: "Strecke"
-        case .range: "Reichweite"
+        case .total: "Total"
+        case .trip: "Trip"
+        case .range: "Range"
         }
     }
 
@@ -46,19 +47,19 @@ enum Metric {
 
 struct TotalWidget: Widget {
     var body: some WidgetConfiguration {
-        Metric.total.configuration(kind: "AkkuradGesamt", description: "Kilometerstand deines Rads")
+        Metric.total.configuration(kind: "AkkuradGesamt", description: "Odometer of your bike")
     }
 }
 
 struct TripWidget: Widget {
     var body: some WidgetConfiguration {
-        Metric.trip.configuration(kind: "AkkuradStrecke", description: "Strecke seit dem letzten Zurücksetzen")
+        Metric.trip.configuration(kind: "AkkuradStrecke", description: "Distance since the last reset")
     }
 }
 
 struct RangeWidget: Widget {
     var body: some WidgetConfiguration {
-        Metric.range.configuration(kind: "AkkuradReichweite", description: "Restreichweite, bei Bedarf geschätzt")
+        Metric.range.configuration(kind: "AkkuradReichweite", description: "Remaining range, estimated if needed")
     }
 }
 
@@ -90,34 +91,33 @@ private struct MetricView: View {
     }
 }
 
-/// Geschlossener Ring mit Rad statt Zahl.
+/// Closed ring with a bike instead of a number.
 struct RingWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AkkuradRing", provider: Provider()) { entry in
             Gauge(value: entry.snapshot?.batteryFraction ?? 0) {
-                Text("Akku")
+                Text("Battery")
             } currentValueLabel: {
                 Image(systemName: "bicycle")
             }
             .gaugeStyle(.accessoryCircularCapacity)
-            .accessibilityLabel("Akku \(entry.snapshot?.batteryText ?? "unbekannt")")
+            .accessibilityLabel("Battery \(entry.snapshot?.batteryText ?? "unknown")")
             .containerBackground(.clear, for: .widget)
         }
-        .configurationDisplayName("Akkuring")
-        .description("Akku als Ring um das Rad")
+        .configurationDisplayName("Battery ring")
+        .description("Battery as a ring around the bike")
         .supportedFamilies([.accessoryCircular])
     }
 }
 
-/// Der Halbkreis aus der App, daneben der Kilometerstand.
+/// The half circle from the app, with the odometer next to it.
 struct ArcWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AkkuradHalbkreis", provider: Provider()) { entry in
             LockScreenContent(snapshot: entry.snapshot) { snapshot in
                 HStack(spacing: 8) {
-                    // Die Zeichnung ist hier besser lesbar als ein einfarbiges Foto.
-                    BikeArc(snapshot: snapshot, photo: nil, width: 100)
-                    // „km“ steht darunter, damit auch 12.345 neben den Halbkreis passt.
+                    BikeArc(snapshot: snapshot, width: 100)
+                    // "km" goes below so that even 12,345 fits next to the half circle.
                     VStack(alignment: .leading, spacing: 0) {
                         Text(snapshot.odometerText.replacingOccurrences(of: " km", with: ""))
                             .font(.headline).lineLimit(1).minimumScaleFactor(0.7)
@@ -130,19 +130,19 @@ struct ArcWidget: Widget {
                 }
             }
         }
-        .configurationDisplayName("Halbkreis")
-        .description("Akku über dem Rad, dazu Kilometerstand und Reichweite")
+        .configurationDisplayName("Half circle")
+        .description("Battery above the bike, plus odometer and range")
         .supportedFamilies([.accessoryRectangular])
     }
 }
 
-/// Alle Werte untereinander.
+/// All values in a list.
 struct OverviewWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AkkuradUebersicht", provider: Provider()) { entry in
             LockScreenContent(snapshot: entry.snapshot) { snapshot in
                 VStack(spacing: 1) {
-                    row("Akku", snapshot.batteryText).font(.headline).widgetAccentable()
+                    row("Battery", snapshot.batteryText).font(.headline).widgetAccentable()
                     row(Metric.total.title, Metric.total.text(snapshot))
                     if snapshot.rangeKm != nil {
                         row(Metric.range.title, Metric.range.text(snapshot))
@@ -153,8 +153,8 @@ struct OverviewWidget: Widget {
                 .font(.subheadline)
             }
         }
-        .configurationDisplayName("Übersicht")
-        .description("Akku, Kilometerstand und Reichweite")
+        .configurationDisplayName("Overview")
+        .description("Battery, odometer and range")
         .supportedFamilies([.accessoryRectangular])
     }
 
@@ -178,7 +178,7 @@ private struct LockScreenContent<Content: View>: View {
             if let snapshot {
                 content(snapshot)
             } else {
-                Label("Noch keine Werte", systemImage: "bicycle")
+                Label("No values yet", systemImage: "bicycle")
             }
         }
         .containerBackground(.clear, for: .widget)

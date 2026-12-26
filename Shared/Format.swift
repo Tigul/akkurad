@@ -1,24 +1,22 @@
-import RadProtokoll
+import BikeKit
 import SwiftUI
 
-private let german = Locale(identifier: "de_DE")
-
 extension BikeSnapshot {
-    var batteryText: String { reading.battery.map { "\($0) %" } ?? "–" }
+    var batteryText: String { reading.battery.map { "\($0)%" } ?? "–" }
     var batteryFraction: Double { Double(reading.battery ?? 0) / 100 }
     var odometerText: String { Self.km(reading.odometerKm, digits: 0) }
 
-    var rangeText: String { (rangeIsEstimate ? "ca. " : "") + Self.km(rangeKm, digits: 0) }
-    /// Für schmale Stellen.
+    var rangeText: String { (rangeIsEstimate ? "approx. " : "") + Self.km(rangeKm, digits: 0) }
+    /// For narrow spots.
     var shortRangeText: String { (rangeIsEstimate ? "~" : "") + Self.km(rangeKm, digits: 0) }
 
-    /// „heute“ wäre im Widget nach Mitternacht falsch, darum Wochentag oder Datum.
+    /// "Today" would be wrong in the widget after midnight, hence weekday or date.
     var timeText: String {
         let recent = Date.now.timeIntervalSince(updatedAt) < 6 * 86_400
         let day: Date.FormatStyle = recent
-            ? .dateTime.weekday(.abbreviated).locale(german)
-            : .dateTime.day().month(.twoDigits).locale(german)
-        let time = Date.FormatStyle.dateTime.hour().minute().locale(german)
+            ? .dateTime.weekday(.abbreviated)
+            : .dateTime.day().month(.twoDigits)
+        let time = Date.FormatStyle.dateTime.hour().minute()
         return "\(updatedAt.formatted(day)) \(updatedAt.formatted(time))"
     }
 
@@ -32,8 +30,7 @@ extension BikeSnapshot {
 
     static func km(_ value: Double?, digits: Int) -> String {
         guard let value else { return "–" }
-        let style = FloatingPointFormatStyle<Double>.number
-            .precision(.fractionLength(digits)).locale(german)
+        let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(digits))
         return "\(value.formatted(style)) km"
     }
 }

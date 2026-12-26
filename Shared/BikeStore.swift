@@ -1,15 +1,14 @@
 import Foundation
-import RadProtokoll
-import UIKit
+import BikeKit
 
-/// Gemeinsamer Speicher von App und Widget (App Group).
+/// Storage shared by the app and the widget (app group).
 enum BikeStore {
     static let widgetKind = "AkkuradWidget"
     private static let baseGroup = "group.de.akkurad.app"
     private static let key = "snapshot"
 
-    /// SideStore und AltStore benennen die App Group beim Signieren um. Der gültige
-    /// Name steht im Provisioning-Profil, das App und Widget jeweils mitbringen.
+    /// SideStore and AltStore rename the app group when signing. The valid name is in
+    /// the provisioning profile that the app and the widget each ship with.
     private static let groupID: String? = {
         var candidates = [baseGroup]
         candidates += Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
@@ -22,7 +21,7 @@ enum BikeStore {
 
     private static let defaults = groupID.flatMap { UserDefaults(suiteName: $0) }
 
-    /// `false`: Das Widget kann die Werte der App nicht lesen.
+    /// `false`: the widget cannot read the app's values.
     static var isShared: Bool { defaults != nil }
 
     static func load() -> BikeSnapshot? {
@@ -35,29 +34,6 @@ enum BikeStore {
         (defaults ?? .standard).set(data, forKey: key)
     }
 
-    // MARK: Foto des Rads
-
-    private static var photoURL: URL {
-        let folder = groupID.flatMap {
-            FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0)
-        } ?? URL.documentsDirectory
-        return folder.appendingPathComponent("rad.png")
-    }
-
-    static func loadPhoto() -> UIImage? {
-        UIImage(contentsOfFile: photoURL.path)
-    }
-
-    /// `nil` löscht das Foto.
-    static func savePhoto(_ png: Data?) {
-        if let png {
-            // Das Widget muss es auch bei gesperrtem iPhone lesen können.
-            try? png.write(to: photoURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-        } else {
-            try? FileManager.default.removeItem(at: photoURL)
-        }
-    }
-
     private static func groupsInProfile() -> [String] {
         guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
               let data = try? Data(contentsOf: url) else { return [] }
@@ -65,7 +41,7 @@ enum BikeStore {
     }
 }
 
-/// Liest die App Groups aus dem Klartext-Plist in einem Provisioning-Profil.
+/// Reads the app groups from the plain-text plist inside a provisioning profile.
 enum ProfileParser {
     static func appGroups(in data: Data) -> [String] {
         guard let start = data.range(of: Data("<?xml".utf8)),

@@ -1,4 +1,4 @@
-Das Bluetooth-Protokoll stammt aus tenways-bridge (https://github.com/stein155/tenways-bridge):
+The Bluetooth protocol comes from tenways-bridge (https://github.com/stein155/tenways-bridge):
 
 MIT License
 

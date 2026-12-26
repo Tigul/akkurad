@@ -1,49 +1,56 @@
-# Akkurad
+<p align="center">
+  <img src="docs/logo.svg" alt="Akkurad" width="640">
+</p>
 
-iPhone-App mit Widget für Akku und Kilometer des Tenways CGO600 Pro. Sie liest direkt per Bluetooth, ohne Konto und ohne Server.
+iPhone app with widgets for the battery and distance of the Tenways CGO600 Pro. It reads directly over Bluetooth, with no account and no server.
 
-**Stand:** erste Version. Das Protokoll ist getestet, App und Widget sind noch nicht mit Xcode gebaut und nicht am Rad erprobt.
+**Status:** first working version.
 
-## 1. Rad prüfen
+<p align="center">
+  <img src="docs/app.png" alt="App: finding the bike, and battery, odometer, trip and range once connected" width="640"><br>
+  <img src="docs/widgets.png" alt="Medium and small Home Screen widgets, and Lock Screen widgets" width="640"><br>
+  <sub>Illustrations recreated from the app's layout with sample values, not device screenshots.</sub>
+</p>
 
-Rad einschalten, Tenways-App schließen, dann am Laptop:
+## 1. Check your bike
+
+Turn on the bike, close the Tenways app, then on your laptop:
 
 ```
 pip install bleak
-python tools/radtest.py
+python tools/biketest.py
 ```
 
-Steht am Ende „Klappt“ mit Akku und Kilometern, lohnt sich der nächste Schritt.
+If it ends with "It works" plus battery and distance, move on to the next step.
 
-## 2. App bauen
+## 2. Build the app
 
-1. Diesen Ordner in ein GitHub-Repository mit dem Branch `main` pushen.
-2. Unter *Actions → App bauen* auf den Lauf warten.
-3. Das Artefakt `Akkurad` herunterladen und entpacken. Darin liegt `Akkurad.ipa`.
+1. Push this folder to a GitHub repository with a `main` branch.
+2. Wait for the run under *Actions → Build app*.
+3. Download and unzip the `Akkurad` artifact. It contains `Akkurad.ipa`.
 
-Mit einem Mac geht es auch direkt: `brew install xcodegen && xcodegen generate`, dann `Akkurad.xcodeproj` öffnen.
+With a Mac you can also build directly: `brew install xcodegen && xcodegen generate`, then open `Akkurad.xcodeproj`.
 
-## 3. Installieren
+## 3. Install
 
-`Akkurad.ipa` in SideStore öffnen. Fragt SideStore nach App-Erweiterungen, müssen sie erhalten bleiben: Das Widget ist eine.
+Open `Akkurad.ipa` in SideStore. If SideStore asks about app extensions, keep them: the widget is one.
 
-Danach in der App das Rad suchen und auswählen, dann das Widget zum Home- oder Sperrbildschirm hinzufügen.
+Then open the app. It starts searching for your bike right away: turn the bike on and tap it once it appears. Finally, add the widget to your Home or Lock Screen.
 
-## Gut zu wissen
+## Good to know
 
-- Meldet das Rad keine Reichweite, schätzt die App sie aus dem Verbrauch der letzten 30 km. Dafür braucht sie mindestens 5 km und 5 % Akku.
-- In der App kannst du ein Foto deines Rads wählen. Es ersetzt die Zeichnung in der App und im mittleren Widget.
-- Werte kommen nur, solange das Rad eingeschaltet und in Reichweite ist. Danach zeigt das Widget den letzten Stand mit Uhrzeit.
-- Während der Fahrt frischt die App das Widget höchstens alle 10 Minuten auf und einmal am Ende. iOS begrenzt das.
-- Das Rad verbindet sich immer nur mit einer App. Für die Tenways-App „Automatisch verbinden“ ausschalten.
-- Wird die App im App-Umschalter weggewischt, verbindet sie sich erst nach dem nächsten Öffnen wieder.
+- If the bike reports no range, the app estimates it from consumption over the last 30 km. This takes at least 5 km and 5% battery.
+- Values only arrive while the bike is on and in range. After that, the widget shows the last state and its time.
+- While riding, the app refreshes the widget at most every 10 minutes, and once at the end. This is an iOS limit.
+- The bike only connects to one app at a time. Turn off "Connect automatically" to use the Tenways app.
+- If you swipe the app away in the app switcher, it only reconnects after you open it again.
 
-## Aufbau
+## Structure
 
-| Ordner | Inhalt |
+| Folder | Contents |
 |---|---|
-| `Packages/RadProtokoll` | Protokoll und Verbindungslogik, mit Tests |
-| `App` | Bluetooth und Oberfläche |
-| `Widget` | Home- und Sperrbildschirm |
-| `Shared` | gemeinsamer Speicher, Formatierung |
-| `tools/radtest.py` | Test am Laptop |
+| `Packages/BikeKit` | Protocol and connection logic, with tests |
+| `App` | Bluetooth and user interface |
+| `Widget` | Home and Lock Screen |
+| `Shared` | Shared storage, formatting |
+| `tools/biketest.py` | Laptop test |

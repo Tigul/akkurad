@@ -1,7 +1,7 @@
 import Foundation
 
-// Bluetooth-Protokoll des Tenways CGO600 (Nordic UART).
-// Portiert aus tenways-bridge, MIT, (c) 2026 Stein Milder:
+// Bluetooth protocol of the Tenways CGO600 (Nordic UART).
+// Ported from tenways-bridge, MIT, (c) 2026 Stein Milder:
 // https://github.com/stein155/tenways-bridge
 
 public enum BikeProtocol {
@@ -9,7 +9,7 @@ public enum BikeProtocol {
     public static let writeUUID = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
     public static let notifyUUID = "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
 
-    /// Dieselbe Statusabfrage, die tenways-bridge an das CGO600 Pro schickt.
+    /// The same status request that tenways-bridge sends to the CGO600 Pro.
     static let statusFields: [UInt8] = [
         0x07, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x21, 0x1A, 0x2D,
     ]
@@ -35,7 +35,7 @@ public enum BikeProtocol {
     }
 }
 
-/// Was das Rad gemeldet hat. `nil` heißt: noch nie gelesen.
+/// What the bike has reported. `nil` means: never read.
 public struct BikeReading: Codable, Equatable, Sendable {
     public var battery: Int?
     public var odometerKm: Double?
@@ -52,7 +52,7 @@ public struct BikeReading: Codable, Equatable, Sendable {
         self.speedKmh = speedKmh
     }
 
-    /// Übernimmt ein Feld. `false`, wenn es unbekannt oder unplausibel ist.
+    /// Applies one field. `false` if it is unknown or implausible.
     @discardableResult
     mutating func apply(field: UInt8, value: [UInt8]) -> Bool {
         switch field {
@@ -69,12 +69,12 @@ public struct BikeReading: Codable, Equatable, Sendable {
             guard let n = Self.number(value, max: 1_500) else { return false }
             speedKmh = n / 10
         case 0x16:
-            // Der Wert kann mit 0x0000 aufgefüllt sein.
+            // The value may be padded with 0x0000.
             let padded = value.count >= 4 && value[2] == 0 && value[3] == 0
             guard value.count >= 2,
                   let n = Self.number(padded ? Array(value.prefix(2)) : value, max: 20_000), n > 0
             else {
-                // „Unbekannt“: ein alter Wert würde nicht mehr zum Akku passen.
+                // "Unknown": an old value would no longer match the battery.
                 rangeKm = nil
                 return false
             }
@@ -93,14 +93,14 @@ public struct BikeReading: Codable, Equatable, Sendable {
     }
 }
 
-/// Setzt Bluetooth-Häppchen zu Frames zusammen: 0x52 [Länge] [Felder] [CRC] 0x45
+/// Assembles Bluetooth chunks into frames: 0x52 [length] [fields] [CRC] 0x45
 struct FrameParser {
     private var buffer: [UInt8] = []
     private(set) var badCRC = 0
 
     mutating func dropPartial() { buffer.removeAll() }
 
-    /// Liefert die Felder aller vollständigen, gültigen Frames.
+    /// Returns the fields of all complete, valid frames.
     mutating func feed(_ data: [UInt8]) -> [[(field: UInt8, value: [UInt8])]] {
         buffer += data
         if buffer.count > 512 { buffer.removeFirst(buffer.count - 512) }
@@ -115,7 +115,7 @@ struct FrameParser {
                 buffer.removeFirst()
                 continue
             }
-            // Das CGO600 sendet die CRC mit dem hohen Byte zuerst, das Pro mit dem niedrigen.
+            // The CGO600 sends the CRC high byte first, the Pro low byte first.
             let crc = BikeProtocol.crc16(buffer[..<end])
             let a = UInt16(buffer[end]), b = UInt16(buffer[end + 1])
             if crc == a << 8 | b || crc == b << 8 | a {

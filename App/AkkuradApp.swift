@@ -11,8 +11,8 @@ struct AkkuradApp: App {
     }
 }
 
-/// Weckt iOS die App wegen Bluetooth im Hintergrund, gibt es kein Fenster.
-/// Die Verbindung muss darum schon hier starten.
+/// When iOS wakes the app in the background for Bluetooth, there is no window.
+/// So the connection has to start here.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {

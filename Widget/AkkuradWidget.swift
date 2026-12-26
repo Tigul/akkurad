@@ -1,4 +1,4 @@
-import RadProtokoll
+import BikeKit
 import SwiftUI
 import WidgetKit
 
@@ -22,7 +22,7 @@ struct AkkuradWidget: Widget {
                 .containerBackground(.background, for: .widget)
         }
         .configurationDisplayName("Akkurad")
-        .description("Akku und Kilometer deines Rads")
+        .description("Battery and distance of your bike")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -42,14 +42,14 @@ struct Provider: TimelineProvider {
         completion(Entry(date: .now, snapshot: BikeStore.load() ?? (context.isPreview ? Self.sample : nil)))
     }
 
-    // Neue Werte stößt die App selbst an, sobald das Rad sie liefert.
+    // The app itself triggers a reload once the bike delivers new values.
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         let entry = Entry(date: .now, snapshot: BikeStore.load())
         completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(3 * 3600))))
     }
 }
 
-/// Reichweite mit Pfeil statt Wort, für schmale Stellen.
+/// Range with an arrow instead of a word, for narrow spots.
 struct RangeText: View {
     let snapshot: BikeSnapshot
 
@@ -61,7 +61,7 @@ struct RangeText: View {
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Reichweite \(snapshot.rangeText)")
+        .accessibilityLabel("Range \(snapshot.rangeText)")
     }
 }
 
@@ -80,12 +80,12 @@ struct WidgetView: View {
             }
         } else {
             switch family {
-            case .accessoryCircular: Image(systemName: "bicycle").accessibilityLabel("Noch keine Werte")
-            case .accessoryInline: Text("Noch keine Werte")
+            case .accessoryCircular: Image(systemName: "bicycle").accessibilityLabel("No values yet")
+            case .accessoryInline: Text("No values yet")
             default:
                 VStack(spacing: 8) {
                     Image(systemName: "bicycle").font(.title2)
-                    Text("Rad in der App verbinden").font(.footnote).multilineTextAlignment(.center)
+                    Text("Connect your bike in the app").font(.footnote).multilineTextAlignment(.center)
                 }
             }
         }
@@ -109,15 +109,15 @@ struct WidgetView: View {
     private func medium(_ s: BikeSnapshot) -> some View {
         HStack(spacing: 14) {
             VStack(spacing: 0) {
-                BikeArc(snapshot: s, photo: BikeStore.loadPhoto(), width: 188)
+                BikeArc(snapshot: s, width: 188)
                 Spacer(minLength: 4)
-                Text("Stand: \(s.timeText)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text("Updated: \(s.timeText)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 8) {
-                value("Gesamt", s.odometerText)
-                value("Strecke", BikeSnapshot.km(s.reading.tripKm, digits: 1))
+                value("Total", s.odometerText)
+                value("Trip", BikeSnapshot.km(s.reading.tripKm, digits: 1))
                 if s.rangeKm != nil {
-                    value("Reichweite", s.rangeText)
+                    value("Range", s.rangeText)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -134,7 +134,7 @@ struct WidgetView: View {
             ProgressView(value: s.batteryFraction).tint(s.batteryColor)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Akku \(s.batteryText)")
+        .accessibilityLabel("Battery \(s.batteryText)")
     }
 
     private func value(_ title: String, _ text: String) -> some View {
@@ -149,12 +149,12 @@ struct WidgetView: View {
             Text(s.reading.battery.map(String.init) ?? "–")
         }
         .gaugeStyle(.accessoryCircular)
-        .accessibilityLabel("Akku \(s.batteryText)")
+        .accessibilityLabel("Battery \(s.batteryText)")
     }
 
     private func rectangular(_ s: BikeSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Akku \(s.batteryText)").font(.headline).widgetAccentable()
+            Text("Battery \(s.batteryText)").font(.headline).widgetAccentable()
             ProgressView(value: s.batteryFraction)
             Text("\(s.odometerText) · \(s.timeText)").font(.caption).lineLimit(1).minimumScaleFactor(0.7)
         }

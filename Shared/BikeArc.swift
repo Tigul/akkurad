@@ -1,12 +1,10 @@
-import RadProtokoll
+import BikeKit
 import SwiftUI
-import UIKit
 import WidgetKit
 
-/// Der Akku als Halbkreis über dem Rad. Alle Maße hängen an der Breite.
+/// The battery as a half circle above the bike. All sizes derive from the width.
 struct BikeArc: View {
     let snapshot: BikeSnapshot
-    let photo: UIImage?
     let width: CGFloat
 
     private var line: CGFloat { width * 0.07 }
@@ -25,20 +23,12 @@ struct BikeArc: View {
                     .font(.system(size: width * 0.115, weight: .bold, design: .rounded))
                     .lineLimit(1)
                     .fixedSize()
-                bike.frame(width: width * 0.46, height: width * 0.26)
+                BikeDrawing().frame(width: width * 0.46, height: width * 0.26)
             }
         }
         .frame(width: width, height: width / 2 + line / 2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Akku \(snapshot.batteryText)")
-    }
-
-    @ViewBuilder private var bike: some View {
-        if let photo {
-            Image(uiImage: photo).resizable().scaledToFit()
-        } else {
-            BikeDrawing()
-        }
+        .accessibilityLabel("Battery \(snapshot.batteryText)")
     }
 }
 
@@ -56,8 +46,7 @@ private struct HalfCircle: Shape {
     }
 }
 
-/// Neutrale Zeichnung, solange kein eigenes Foto gewählt ist.
-struct BikeDrawing: View {
+private struct BikeDrawing: View {
     var body: some View {
         GeometryReader { geo in
             let scale = min(geo.size.width / 100, geo.size.height / 60)
@@ -72,7 +61,7 @@ struct BikeDrawing: View {
         }
     }
 
-    // Gezeichnet in einem Feld von 100 x 60.
+    // Drawn on a 100 x 60 canvas.
     private static let wheels = Path { p in
         p.addEllipse(in: CGRect(x: 3, y: 23, width: 35, height: 35))
         p.addEllipse(in: CGRect(x: 62, y: 23, width: 35, height: 35))

@@ -1,8 +1,8 @@
-# Erzeugt Akkurad.xcodeproj: xcodegen generate
+# Generates Akkurad.xcodeproj: xcodegen generate
 name: Akkurad
 options:
   bundleIdPrefix: de.akkurad
-  developmentLanguage: de
+  developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
 settings:
@@ -12,15 +12,15 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1"
 packages:
-  RadProtokoll:
-    path: Packages/RadProtokoll
+  BikeKit:
+    path: Packages/BikeKit
 targets:
   Akkurad:
     type: application
     platform: iOS
     sources: [App, Shared]
     dependencies:
-      - package: RadProtokoll
+      - package: BikeKit
       - target: AkkuradWidget
     settings:
       base:
@@ -34,7 +34,7 @@ targets:
         CFBundleDisplayName: Akkurad
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSBluetoothAlwaysUsageDescription: Akkurad liest Akku und Kilometer von deinem Rad.
+        NSBluetoothAlwaysUsageDescription: Akkurad reads battery and distance from your bike.
         UIBackgroundModes: [bluetooth-central]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -43,7 +43,7 @@ targets:
     platform: iOS
     sources: [Widget, Shared]
     dependencies:
-      - package: RadProtokoll
+      - package: BikeKit
       - sdk: SwiftUI.framework
       - sdk: WidgetKit.framework
     settings:

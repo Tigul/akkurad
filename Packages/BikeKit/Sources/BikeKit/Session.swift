@@ -1,10 +1,10 @@
 import Foundation
 
-/// Der Stand, den App und Widget anzeigen.
+/// The state shown by the app and the widget.
 public struct BikeSnapshot: Codable, Equatable, Sendable {
     public var reading: BikeReading
     public var updatedAt: Date
-    /// Aus dem Verbrauch geschätzt, falls das Rad selbst nichts meldet.
+    /// Estimated from consumption if the bike itself reports nothing.
     public var estimatedRangeKm: Double?
 
     public init(reading: BikeReading, updatedAt: Date, estimatedRangeKm: Double? = nil) {
@@ -17,19 +17,19 @@ public struct BikeSnapshot: Codable, Equatable, Sendable {
     public var rangeIsEstimate: Bool { reading.rangeKm == nil && estimatedRangeKm != nil }
 }
 
-/// Eine Bluetooth-Verbindung, ohne Bluetooth-Code: Bytes rein, Werte raus.
+/// A Bluetooth connection without Bluetooth code: bytes in, values out.
 public struct BikeSession {
     public enum Event: Equatable {
         case nothing
-        /// Gültige Antwort; neue Werte stehen in `reading`.
+        /// Valid reply; the new values are in `reading`.
         case data
-        /// Das Display meldet einen Fehler im Klartext.
+        /// The display reports an error in plain text.
         case displayError(String)
     }
 
     public private(set) var reading: BikeReading
     public private(set) var lastFrameAt: Date?
-    /// Akku und Kilometer stammen beide aus dieser Verbindung.
+    /// Battery and odometer both come from this connection.
     public var isFresh: Bool { freshFields.isSuperset(of: [0x1A, 0x17]) }
     public var badCRC: Int { parser.badCRC }
 
@@ -38,7 +38,7 @@ public struct BikeSession {
     private var parser = FrameParser()
     private var freshFields: Set<UInt8> = []
 
-    /// `previous` bleibt stehen, bis das Rad neue Werte liefert.
+    /// `previous` stays until the bike delivers new values.
     public init(previous: BikeReading, connectedAt: Date) {
         reading = previous
         self.connectedAt = connectedAt
@@ -49,7 +49,7 @@ public struct BikeSession {
             let text = String(decoding: data, as: UTF8.self)
             return .displayError(text.trimmingCharacters(in: .whitespacesAndNewlines))
         }
-        // Nach einer Pause kommt der Rest eines angefangenen Frames nicht mehr.
+        // After a pause, the rest of a partial frame will not arrive any more.
         if let last = lastChunkAt, now.timeIntervalSince(last) > 0.5 { parser.dropPartial() }
         lastChunkAt = now
 
@@ -57,7 +57,7 @@ public struct BikeSession {
         for frame in parser.feed(data) {
             lastFrameAt = now
             for (field, value) in frame {
-                // Direkt nach dem Verbinden meldet das Pro kurz 0 % Akku.
+                // Right after connecting, the Pro briefly reports 0% battery.
                 if field == 0x1A, value.first == 0, now.timeIntervalSince(connectedAt) < 6 { continue }
                 if reading.apply(field: field, value: value) {
                     gotValue = true
@@ -69,14 +69,14 @@ public struct BikeSession {
     }
 }
 
-/// iOS erlaubt im Hintergrund nur einige Dutzend Widget-Aktualisierungen am Tag.
+/// iOS only allows a few dozen widget reloads per day in the background.
 public struct WidgetReloadPolicy {
     private var shown: BikeReading?
     private var lastReload: Date?
 
     public init() {}
 
-    /// `final`: die Verbindung ist zu Ende, der letzte Stand muss ins Widget.
+    /// `final`: the connection has ended, the last state must reach the widget.
     public mutating func shouldReload(_ reading: BikeReading, at now: Date,
                                       foreground: Bool, final: Bool = false) -> Bool {
         let changed = shown?.battery != reading.battery || shown?.odometerKm != reading.odometerKm

@@ -1,13 +1,13 @@
 import Foundation
 
-/// Schätzt die Reichweite aus dem Verbrauch der zuletzt gefahrenen Kilometer.
+/// Estimates the range from consumption over the most recent kilometres.
 ///
-/// Das Fenster zählt Kilometer statt Tage: So passt sich die Schätzung an Kälte,
-/// Gegenwind oder eine andere Unterstützungsstufe an, egal wie oft du fährst.
+/// The window counts kilometres, not days: the estimate adapts to cold, headwind
+/// or a different assist level, no matter how often you ride.
 public struct RangeEstimator: Codable, Equatable, Sendable {
-    /// So viele Kilometer zählen für den Verbrauch.
+    /// How many kilometres count towards consumption.
     public static let windowKm = 30.0
-    /// Vorher wäre die Schätzung geraten, denn der Akku meldet nur ganze Prozent.
+    /// Any earlier would be a guess, because the battery only reports whole percent.
     public static let minimumKm = 5.0
     static let minimumPercent = 5
     private static let stepKm = 0.5
@@ -15,7 +15,7 @@ public struct RangeEstimator: Codable, Equatable, Sendable {
     struct Point: Codable, Equatable, Sendable {
         var km: Double
         var battery: Int
-        /// Kein Verbrauch zwischen dem Punkt davor und diesem, etwa nach dem Laden.
+        /// No consumption between the previous point and this one, e.g. after charging.
         var startsNew: Bool
     }
 
@@ -24,7 +24,7 @@ public struct RangeEstimator: Codable, Equatable, Sendable {
 
     public init() {}
 
-    /// Nur mit frisch gelesenen Werten aufrufen, sonst passen Akku und Kilometer nicht zusammen.
+    /// Only call with freshly read values, or battery and distance do not match.
     public mutating func add(battery: Int, odometerKm km: Double) {
         guard let last = latest, let anchor = points.last else {
             restart(battery: battery, km: km)
@@ -33,11 +33,11 @@ public struct RangeEstimator: Codable, Equatable, Sendable {
         let driven = km - last.km
         let rise = battery - last.battery
         if driven < 0 {
-            // Anderes Rad oder zurückgesetztes Display.
+            // Different bike or reset display.
             points = []
             restart(battery: battery, km: km)
         } else if rise >= 3 || (driven < 0.05 && abs(rise) >= 2) || driven > 100 {
-            // Geladen, im Stand verändert oder zu lange nicht verbunden.
+            // Charged, changed while parked, or not connected for too long.
             if last.km > anchor.km { points.append(last) }
             restart(battery: battery, km: km)
         } else {
@@ -47,7 +47,7 @@ public struct RangeEstimator: Codable, Equatable, Sendable {
         dropOld()
     }
 
-    /// Verbrauch in Prozent je Kilometer, sobald genug gefahren ist.
+    /// Consumption in percent per kilometre, once enough has been ridden.
     public var percentPerKm: Double? {
         var all = points
         if let latest, let anchor = points.last, latest.km > anchor.km { all.append(latest) }

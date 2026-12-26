@@ -1,4 +1,4 @@
-name: App bauen
+name: Build app
 on:
   push:
     branches: [main]
@@ -11,20 +11,20 @@ jobs:
 #    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Protokoll testen
-        run: swift test --package-path Packages/RadProtokoll
-      - name: Projekt erzeugen
+      - name: Test protocol
+        run: swift test --package-path Packages/BikeKit
+      - name: Generate project
         run: |
           brew install xcodegen
           xcodegen generate
-      - name: App bauen
+      - name: Build app
         run: |
           set -o pipefail
           xcodebuild -project Akkurad.xcodeproj -scheme Akkurad -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO build
-      # SideStore liest die App Group aus der Signatur. Darum lokal signieren, ohne Apple-Konto.
-      - name: IPA packen
+      # SideStore reads the app group from the signature. So sign ad hoc, without an Apple account.
+      - name: Package IPA
         run: |
           set -e
           mkdir Payload

@@ -1,8 +1,8 @@
 import XCTest
-@testable import RadProtokoll
+@testable import BikeKit
 
 final class RangeTests: XCTestCase {
-    /// Fährt in 100-m-Schritten; das Rad meldet ganze Prozent.
+    /// Rides in 100 m steps; the bike reports whole percent.
     func ride(_ e: inout RangeEstimator, from km: Double, _ distance: Double,
               battery: Double, perKm: Double) -> (km: Double, battery: Double) {
         for i in 0...Int(distance * 10) {
