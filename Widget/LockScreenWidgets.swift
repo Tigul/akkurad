@@ -116,16 +116,20 @@ struct ArcWidget: Widget {
         StaticConfiguration(kind: "AkkuradHalbkreis", provider: Provider()) { entry in
             LockScreenContent(snapshot: entry.snapshot) { snapshot in
                 HStack(spacing: 8) {
-                    BikeArc(snapshot: snapshot, width: 100)
-                    // "km" goes below so that even 12,345 fits next to the half circle.
+                    BikeArc(snapshot: snapshot, width: 90)
+                    // One "km" below both values so that even 12,345 fits next to the half circle.
                     VStack(alignment: .leading, spacing: 0) {
                         Text(snapshot.odometerText.replacingOccurrences(of: " km", with: ""))
-                            .font(.headline).lineLimit(1).minimumScaleFactor(0.7)
-                        Text("km").font(.caption)
                         if snapshot.rangeKm != nil {
-                            RangeText(snapshot: snapshot).font(.caption).padding(.top, 4)
+                            // The icon sits inside the text so that both shrink together instead of truncating.
+                            Text("\(Image(systemName: "arrow.left.and.right")) \(snapshot.shortRangeText.replacingOccurrences(of: " km", with: ""))")
+                                .accessibilityLabel("Range \(snapshot.rangeText)")
                         }
+                        Text("km").font(.caption)
                     }
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
