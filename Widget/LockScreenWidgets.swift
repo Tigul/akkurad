@@ -110,24 +110,23 @@ struct RingWidget: Widget {
     }
 }
 
-/// The half circle from the app, with the odometer next to it.
+/// The half circle from the app, with the odometer or a low range next to it.
 struct ArcWidget: Widget {
+    private static let lowRangeKm = 40.0
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AkkuradHalbkreis", provider: Provider()) { entry in
             LockScreenContent(snapshot: entry.snapshot) { snapshot in
                 HStack(spacing: 8) {
                     BikeArc(snapshot: snapshot, width: 90)
-                    // One "km" below both values so that even 12,345 fits next to the half circle.
+                    // Only one value fits in a readable size: the range matters once it gets low.
+                    let showsRange = snapshot.rangeKm.map { $0 < Self.lowRangeKm } ?? false
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(snapshot.odometerText.replacingOccurrences(of: " km", with: ""))
-                        if snapshot.rangeKm != nil {
-                            // The icon sits inside the text so that both shrink together instead of truncating.
-                            Text("\(Image(systemName: "arrow.left.and.right")) \(snapshot.shortRangeText.replacingOccurrences(of: " km", with: ""))")
-                                .accessibilityLabel("Range \(snapshot.rangeText)")
-                        }
-                        Text("km").font(.caption)
+                        Text((showsRange ? snapshot.shortRangeText : snapshot.odometerText)
+                            .replacingOccurrences(of: " km", with: ""))
+                            .font(.title2.weight(.bold))
+                        Text(showsRange ? "km range" : "km total").font(.caption)
                     }
-                    .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,7 +134,7 @@ struct ArcWidget: Widget {
             }
         }
         .configurationDisplayName("Half circle")
-        .description("Battery above the bike, plus odometer and range")
+        .description("Battery above the bike, plus odometer, or range below 40 km")
         .supportedFamilies([.accessoryRectangular])
     }
 }

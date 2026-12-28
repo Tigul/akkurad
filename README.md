@@ -32,6 +32,7 @@ Then open the app. It starts searching for your bike right away: turn the bike o
 ## Good to know
 
 - If the bike reports no range, the app estimates it from consumption over the last 30 km. This takes at least 5 km and 5% battery.
+- The half circle on the Lock Screen shows the odometer, and switches to the range once it drops below 40 km.
 - Values only arrive while the bike is on and in range. After that, the widget shows the last state and its time.
 - While riding, the app refreshes the widget at most every 10 minutes, and once at the end. This is an iOS limit.
 - The bike only connects to one app at a time. Turn off "Connect automatically" to use the Tenways app.
