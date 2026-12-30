@@ -18,7 +18,7 @@ targets:
   Akkurad:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    sources: [App, Shared, THIRD-PARTY.txt] # the license notice has to ship with the app
     dependencies:
       - package: BikeKit
       - target: AkkuradWidget

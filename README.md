@@ -58,3 +58,7 @@ With a Mac you can also build directly: `brew install xcodegen && xcodegen gener
 | `Widget` | Home and Lock Screen |
 | `Shared` | Shared storage, formatting |
 | `tools/biketest.py` | Laptop test |
+
+## Credits
+
+The Bluetooth protocol comes from [tenways-bridge](https://github.com/stein155/tenways-bridge) by Stein Milder. Akkurad would not exist without that work. Thank you! It is used under the MIT license, see [THIRD-PARTY.txt](THIRD-PARTY.txt).
